@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+    <meta charset="UTF-8">
+    <title>PPD Optimizer</title>
+    <style>
+        body {
+            font-family: Arial;
+            max-width: 600px;
+            margin: auto;
+            padding: 20px;
+        }
+        input, button {
+            padding: 8px;
+            margin: 5px 0;
+            width: 100%;
+        }
+        button {
+            cursor: pointer;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border: 1px solid #ccc;
+        }
+    </style>
+</head>
+<body>
+
+<h2>PPD Optimizer</h2>
+
+<label>Level (1 - 45):</label>
+<input type="number" id="level" min="1" max="45" value="1">
+
+<button onclick="optimizeBuild()">Find Best Build</button>
+
+<div class="result" id="output"></div>
+
+<script>
+function optimize(level) {
+    let totalPoints = level * 4;
+
+    let best = {
+        ppd: 0,
+        x: 0,
+        y: 0,
+        z: 0,
+        cost: 0
+    };
+
+    // dinamički max upgrade (ne treba više)
+    let maxUpgrades = 20;
+
+    for (let x = 0; x <= maxUpgrades; x++) {
+        let costX = (x * (x + 1)) / 2;
+        if (costX > totalPoints) break;
+
+        for (let y = 0; y <= maxUpgrades; y++) {
+            let costY = (y * (y + 1)) / 2;
+            if (costX + costY > totalPoints) break;
+
+            for (let z = 0; z <= maxUpgrades; z++) {
+                let costZ = (z * (z + 1)) / 2;
+                let totalCost = costX + costY + costZ;
+
+                if (totalCost > totalPoints) break;
+
+                let E = 30 + x * 5;
+                let En = 30 + y * 10;
+                let P = 10 + z * 3;
+
+                let ppd = ((E * 0.24) + (En * 0.24)) * P;
+
+                if (ppd > best.ppd) {
+                    best = {
+                        ppd: ppd,
+                        x: x,
+                        y: y,
+                        z: z,
+                        cost: totalCost,
+                        E: E,
+                        En: En,
+                        P: P
+                    };
+                }
+            }
+        }
+    }
+
+    return best;
+}
+
+function optimizeBuild() {
+    let level = parseInt(document.getElementById("level").value);
+
+    if (level < 1 || level > 45 || isNaN(level)) {
+        document.getElementById("output").innerHTML = "Unesi level između 1 i 45.";
+        return;
+    }
+
+    let result = optimize(level);
+
+    document.getElementById("output").innerHTML = `
+        <b>Best Build:</b><br><br>
+
+        Level: ${level}<br>
+        Skill Points: ${level * 4}<br>
+        Used Points: ${result.cost}<br><br>
+
+        <b>Upgrades:</b><br>
+        Enterpreneurship: ${result.x}<br>
+        Energy: ${result.y}<br>
+        Production: ${result.z}<br><br>
+
+        <b>Final Stats:</b><br>
+        Enterpreneurship: ${result.E}<br>
+        Energy: ${result.En}<br>
+        Production: ${result.P}<br><br>
+
+        <b>PPD:</b> ${result.ppd.toFixed(2)}
+    `;
+}
+</script>
+
+</body>
+</html>
